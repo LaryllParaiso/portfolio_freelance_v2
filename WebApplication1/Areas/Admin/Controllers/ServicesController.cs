@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,11 +11,13 @@ using PortfolioWeb.Models;
 namespace PortfolioWeb.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,User")]
 public class ServicesController : Controller
 {
     private readonly PortfolioRepository _repo;
     private readonly ILogger<ServicesController> _logger;
+
+    private const string PortfolioUserIdClaim = "PortfolioUserId";
 
     public ServicesController(PortfolioRepository repo, ILogger<ServicesController> logger)
     {
@@ -23,22 +26,44 @@ public class ServicesController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? userId = null)
     {
-        var rows = await _repo.GetServicesAllAsync();
+        var contextUserId = ResolveContextUserId(userId);
+        if (User.IsInRole("User") && contextUserId is null)
+        {
+            return Forbid();
+        }
+
+        ViewData["UserId"] = contextUserId;
+        var rows = await _repo.GetServicesAllAsync(contextUserId);
         return View(rows);
     }
 
     [HttpGet]
-    public IActionResult Create()
+    public IActionResult Create(int? userId = null)
     {
+        var contextUserId = ResolveContextUserId(userId);
+        if (User.IsInRole("User") && contextUserId is null)
+        {
+            return Forbid();
+        }
+
+        ViewData["UserId"] = contextUserId;
         return View(new ServiceEditModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(ServiceEditModel input)
+    public async Task<IActionResult> Create(ServiceEditModel input, int? userId = null)
     {
+        var contextUserId = ResolveContextUserId(userId);
+        if (User.IsInRole("User") && contextUserId is null)
+        {
+            return Forbid();
+        }
+
+        ViewData["UserId"] = contextUserId;
+
         if (!ModelState.IsValid)
         {
             return View(input);
@@ -48,6 +73,7 @@ public class ServicesController : Controller
         {
             var row = new ServiceRecord
             {
+                UserId = contextUserId is null ? null : (uint)contextUserId.Value,
                 Title = input.Title?.Trim() ?? string.Empty,
                 Description = input.Description ?? string.Empty,
                 Pricing = string.IsNullOrWhiteSpace(input.Pricing) ? null : input.Pricing.Trim(),
@@ -57,7 +83,7 @@ public class ServicesController : Controller
             };
 
             await _repo.InsertServiceAsync(row);
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", new { userId = User.IsInRole("Admin") ? contextUserId : null });
         }
         catch (Exception ex)
         {
@@ -68,13 +94,30 @@ public class ServicesController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit(int id, int? userId = null)
     {
+        var contextUserId = ResolveContextUserId(userId);
+        if (User.IsInRole("User") && contextUserId is null)
+        {
+            return Forbid();
+        }
+
         var row = await _repo.GetServiceByIdAsync(id);
         if (row is null)
         {
             return NotFound();
         }
+
+        if (User.IsInRole("User"))
+        {
+            var owner = row.UserId.HasValue ? (int)row.UserId.Value : (int?)null;
+            if (owner != contextUserId)
+            {
+                return Forbid();
+            }
+        }
+
+        ViewData["UserId"] = User.IsInRole("Admin") ? (row.UserId.HasValue ? (int)row.UserId.Value : contextUserId) : contextUserId;
 
         var model = new ServiceEditModel
         {
@@ -92,8 +135,16 @@ public class ServicesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(ServiceEditModel input)
+    public async Task<IActionResult> Edit(ServiceEditModel input, int? userId = null)
     {
+        var contextUserId = ResolveContextUserId(userId);
+        if (User.IsInRole("User") && contextUserId is null)
+        {
+            return Forbid();
+        }
+
+        ViewData["UserId"] = contextUserId;
+
         if (!ModelState.IsValid)
         {
             return View(input);
@@ -101,6 +152,21 @@ public class ServicesController : Controller
 
         try
         {
+            var existing = await _repo.GetServiceByIdAsync((int)input.Id);
+            if (existing is null)
+            {
+                return NotFound();
+            }
+
+            if (User.IsInRole("User"))
+            {
+                var owner = existing.UserId.HasValue ? (int)existing.UserId.Value : (int?)null;
+                if (owner != contextUserId)
+                {
+                    return Forbid();
+                }
+            }
+
             var row = new ServiceRecord
             {
                 Id = input.Id,
@@ -113,7 +179,7 @@ public class ServicesController : Controller
             };
 
             await _repo.UpdateServiceAsync(row);
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", new { userId = User.IsInRole("Admin") ? (existing.UserId.HasValue ? (int)existing.UserId.Value : contextUserId) : null });
         }
         catch (Exception ex)
         {
@@ -125,9 +191,46 @@ public class ServicesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(int id, int? userId = null)
     {
+        var contextUserId = ResolveContextUserId(userId);
+        if (User.IsInRole("User") && contextUserId is null)
+        {
+            return Forbid();
+        }
+
+        var existing = await _repo.GetServiceByIdAsync(id);
+        if (existing is null)
+        {
+            return NotFound();
+        }
+
+        if (User.IsInRole("User"))
+        {
+            var owner = existing.UserId.HasValue ? (int)existing.UserId.Value : (int?)null;
+            if (owner != contextUserId)
+            {
+                return Forbid();
+            }
+        }
+
         await _repo.DeleteServiceAsync(id);
-        return RedirectToAction("Index");
+        return RedirectToAction("Index", new { userId = User.IsInRole("Admin") ? (existing.UserId.HasValue ? (int)existing.UserId.Value : contextUserId) : null });
+    }
+
+    private int? ResolveContextUserId(int? userId)
+    {
+        if (User.IsInRole("User"))
+        {
+            var claim = User.FindFirstValue(PortfolioUserIdClaim);
+            return int.TryParse(claim, out var parsed) && parsed > 0 ? parsed : null;
+        }
+
+        if (User.IsInRole("Admin"))
+        {
+            return userId is not null && userId.Value > 0 ? userId.Value : null;
+        }
+
+        return null;
     }
 }

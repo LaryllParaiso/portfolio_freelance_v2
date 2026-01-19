@@ -81,33 +81,29 @@
     {
         <section id="home" class="hero-placeholder d-flex align-items-center">
             <div class="container py-4 py-lg-5">
-                <div class="row">
-                    <div class="col-lg-9">
-                        <h1 class="display-4 fw-bold mb-3 gradient-text" data-aos="fade-up">@Model.HeroTitle</h1>
-                        <p class="lead mb-4" data-aos="fade-up" data-aos-delay="100">@Model.HeroSubtitle</p>
-                        <div class="d-flex gap-2 flex-wrap mb-4" data-aos="fade-up" data-aos-delay="200">
-                            <a class="btn btn-danger" href="@Model.HeroCtaLink">@Model.HeroCtaText <i class="bi bi-arrow-right ms-1"></i></a>
-                            <a class="btn btn-outline-light js-scroll" href="#contact">Contact Me</a>
+                <div class="hero-content">
+                    <p class="hero-greeting" data-aos="fade-up">Hello, I'm</p>
+                    <h1 class="hero-name gradient-text" data-aos="fade-up" data-aos-delay="60">@Model.HeroTitle</h1>
+                    <p class="hero-title text-large" data-aos="fade-up" data-aos-delay="120">@Model.HeroSubtitle</p>
+                    <p class="hero-description" data-aos="fade-up" data-aos-delay="180">
+                        I craft thoughtful digital experiences with a focus on simplicity, usability, and detail.
+                    </p>
+                    <div class="hero-actions" data-aos="fade-up" data-aos-delay="240">
+                        <a class="btn btn-primary" href="@Model.HeroCtaLink">@Model.HeroCtaText</a>
+                        <a class="btn btn-outline-primary js-scroll" href="#contact">Get In Touch</a>
+                    </div>
+
+                    @if (Model.Highlights != null && Model.Highlights.Count > 0)
+                    {
+                        <div class="hero-highlights" data-aos="fade-up" data-aos-delay="300">
+                            @foreach (var highlight in Model.Highlights)
+                            {
+                                <div class="hero-highlight">@highlight</div>
+                            }
                         </div>
-                    </div>
+                    }
                 </div>
-
-                @if (Model.Highlights != null && Model.Highlights.Count > 0)
-                {
-                    <div class="row g-3 mt-2">
-                        @foreach (var highlight in Model.Highlights)
-                        {
-                            <div class="col-12 col-md-4">
-                                <div class="p-3 rounded-4 hero-highlight-card" data-aos="zoom-in">
-                                    <div class="fw-semibold">@highlight</div>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
             </div>
-
-            <a id="scrollIndicator" class="scroll-indicator js-scroll" href="#about" aria-label="Scroll to About"></a>
         </section>
     }
     else
@@ -117,12 +113,10 @@
 
     @if (Model.ShowAbout)
     {
-        <section id="about" class="py-5 bg-light">
+        <section id="about" class="py-5">
             <div class="container py-4">
                 <div class="text-center mb-5" data-aos="fade-up">
-                    <div class="section-pill mb-3">About Me</div>
-                    <h2 class="mb-2">Get to Know Me</h2>
-                    <div class="text-muted">Passionate developer with a keen eye for design and a love for clean code.</div>
+                    <h2 class="section-title">About</h2>
                 </div>
 
                 <div class="row g-4 align-items-center">
@@ -136,11 +130,6 @@
                             {
                                 <div class="about-media-placeholder" aria-hidden="true"></div>
                             }
-
-                            <div class="about-exp-badge" aria-label="Years of experience">
-                                <div class="about-exp-num">5+</div>
-                                <div class="about-exp-sub">Years of Experience</div>
-                            </div>
                         </div>
                     </div>
 
@@ -177,10 +166,10 @@
 
         @if (Model.AboutExperience != null && Model.AboutExperience.Count > 0)
         {
-            <section id="journey" class="py-5">
+            <section id="experience" class="py-5 bg-light">
                 <div class="container py-4">
                     <div class="text-center mb-5" data-aos="fade-up">
-                        <h2 class="mb-0">My Journey</h2>
+                        <h2 class="section-title mb-0">Experience</h2>
                     </div>
 
                     <div class="journey" data-aos="fade-up">
@@ -213,18 +202,21 @@
                 </div>
             </section>
         }
+        else
+        {
+            <section id="experience"></section>
+        }
     }
     else
     {
         <section id="about"></section>
+        <section id="experience"></section>
     }
 
-    <section id="services" class="py-5 bg-light">
+    <section id="services" class="py-5">
         <div class="container py-4">
             <div class="text-center mb-5" data-aos="fade-up">
-                <div class="section-pill mb-3">What I Offer</div>
-                <h2 class="mb-2">My Services</h2>
-                <div class="text-muted">I provide end-to-end development services to bring your digital ideas to life.</div>
+                <h2 class="section-title">Skills &amp; Expertise</h2>
             </div>
 
             @if (Model.Services != null && Model.Services.Count > 0)
@@ -262,7 +254,7 @@
                                         {
                                             <div class="service-price">@service.Pricing</div>
                                         }
-                                        <a class="service-cta js-scroll" href="#contact">Get Started <i class="bi bi-arrow-right"></i></a>
+                                        <a class="service-cta js-scroll" href="#contact">Get In Touch <i class="bi bi-arrow-right"></i></a>
                                     </div>
                                 </div>
                             </div>
@@ -271,14 +263,14 @@
                 </div>
 
                 <div class="services-bottom" data-aos="fade-up">
-                    <div class="text-muted">Need something custom? Let's discuss your project requirements.</div>
-                    <a class="btn btn-danger js-scroll services-talk-btn" href="#contact">Let's Talk</a>
+                    <div class="text-muted">Want to put these skills to work on your project?</div>
+                    <a class="btn btn-danger js-scroll services-talk-btn" href="#contact">Get In Touch</a>
                 </div>
             }
             else
             {
                 <div class="border rounded-4 p-4 bg-white" data-aos="fade-up">
-                    <div class="fw-semibold mb-1">No services yet</div>
+                    <div class="fw-semibold mb-1">No skills yet</div>
                     <div class="text-muted mb-3">Want to discuss what you need? Send me a message.</div>
                     <a class="btn btn-danger js-scroll" href="#contact">Contact Me</a>
                 </div>
@@ -286,12 +278,10 @@
         </div>
     </section>
 
-    <section id="portfolio" class="py-5">
+    <section id="portfolio" class="py-5 bg-light">
         <div class="container py-4">
             <div class="text-center mb-5" data-aos="fade-up">
-                <div class="section-pill mb-3">My Work</div>
-                <h2 class="mb-2">Featured Projects</h2>
-                <div class="text-muted">A selection of my recent work across various industries and technologies.</div>
+                <h2 class="section-title">Selected Work</h2>
             </div>
 
             @if (Model.Projects != null && Model.Projects.Count > 0)
@@ -326,24 +316,25 @@
                                     {
                                         <img class="project-card2-img" src="@Url.Content("~/uploads/" + coverImage)" alt="@project.Title" loading="lazy" decoding="async">
                                     }
-                                    <div class="project-card2-overlay">
-                                        <div class="project-card2-pill">@categoryLabel</div>
-                                        <div class="project-card2-title">@project.Title</div>
-                                        @if (!string.IsNullOrWhiteSpace(excerpt))
-                                        {
-                                            <div class="project-card2-desc">@excerpt</div>
-                                        }
+                                </div>
 
-                                        @if (project.TechStack != null && project.TechStack.Count > 0)
-                                        {
-                                            <div class="project-card2-tags">
-                                                @foreach (var tech in project.TechStack.Count > 3 ? project.TechStack.GetRange(0, 3) : project.TechStack)
-                                                {
-                                                    <span class="project-chip">@tech</span>
-                                                }
-                                            </div>
-                                        }
-                                    </div>
+                                <div class="project-card2-body">
+                                    <div class="project-card2-pill">@categoryLabel</div>
+                                    <div class="project-card2-title">@project.Title</div>
+                                    @if (!string.IsNullOrWhiteSpace(excerpt))
+                                    {
+                                        <div class="project-card2-desc">@excerpt</div>
+                                    }
+
+                                    @if (project.TechStack != null && project.TechStack.Count > 0)
+                                    {
+                                        <div class="project-card2-tags">
+                                            @foreach (var tech in project.TechStack.Count > 3 ? project.TechStack.GetRange(0, 3) : project.TechStack)
+                                            {
+                                                <span class="project-chip">@tech</span>
+                                            }
+                                        </div>
+                                    }
                                 </div>
                             </button>
                         </div>
@@ -414,105 +405,78 @@
     <section id="contact" class="py-5 bg-light">
         <div class="container py-4">
             <div class="text-center mb-5" data-aos="fade-up">
-                <div class="contact-intro-pill mb-3">Get in Touch</div>
-                <h2 class="mb-3">Let's Work Together</h2>
-                <div class="text-muted">Have a project in mind? I'd love to hear about it. Send me a message and let's create something amazing together.</div>
+                <h2 class="section-title">Get In Touch</h2>
             </div>
 
-            <div class="row g-4 align-items-stretch">
-                <div class="col-lg-4">
-                    <div class="contact-info-card">
-                        <h3 class="h4 mb-2">Contact Information</h3>
-                        <div class="footer-muted mb-4">Fill up the form and I'll get back to you within 24 hours.</div>
+            <div class="contact-content">
+                <p class="contact-intro text-center" data-aos="fade-up">
+                    Have a project in mind or just want to chat? Feel free to reach out.
+                </p>
 
-                        @if (!string.IsNullOrWhiteSpace(Model.AdminContactEmail))
-                        {
-                            <div class="contact-info-item">
-                                <div class="contact-info-icon" aria-hidden="true"><i class="bi bi-envelope"></i></div>
-                                <div>
-                                    <div class="contact-info-label">Email</div>
-                                    <div class="contact-info-value">@Model.AdminContactEmail</div>
-                                </div>
-                            </div>
-                        }
+                <div class="contact-form-card" data-aos="fade-up">
+                    @if (!string.IsNullOrWhiteSpace(contactSuccess))
+                    {
+                        <div class="alert alert-success" role="alert">
+                            @contactSuccess
+                        </div>
+                    }
 
-                        @if (!string.IsNullOrWhiteSpace(Model.AdminContactPhone))
-                        {
-                            <div class="contact-info-item">
-                                <div class="contact-info-icon" aria-hidden="true"><i class="bi bi-telephone"></i></div>
-                                <div>
-                                    <div class="contact-info-label">Phone</div>
-                                    <div class="contact-info-value">@Model.AdminContactPhone</div>
-                                </div>
-                            </div>
-                        }
-
-                        @if (!string.IsNullOrWhiteSpace(Model.AdminContactLocation))
-                        {
-                            <div class="contact-info-item">
-                                <div class="contact-info-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></div>
-                                <div>
-                                    <div class="contact-info-label">Location</div>
-                                    <div class="contact-info-value">@Model.AdminContactLocation</div>
-                                </div>
-                            </div>
-                        }
-
-                        @if (Model.AdminSocialLinks != null && Model.AdminSocialLinks.Count > 0)
-                        {
-                            <div class="contact-connect-title">Connect with me</div>
-                            <div class="contact-social">
-                                @foreach (var l in Model.AdminSocialLinks)
+                    @if (contactErrors.Count > 0)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <div class="fw-semibold mb-2">Please fix the following:</div>
+                            <ul class="mb-0">
+                                @foreach (var err in contactErrors)
                                 {
-                                    <a href="@l.Url" target="_blank" rel="noopener noreferrer" aria-label="@(string.IsNullOrWhiteSpace(l.Label) ? "Social" : l.Label)">
-                                        <img src="@UploadUrl(l.Icon)" alt="@(string.IsNullOrWhiteSpace(l.Label) ? string.Empty : l.Label)" loading="lazy" decoding="async">
-                                    </a>
+                                    <li>@err</li>
                                 }
+                            </ul>
+                        </div>
+                    }
+
+                    <form method="post" action="@Url.Action("Contact", "Home", new { area = "" })#contact" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">Name</label>
+                                <input class="form-control" id="name" name="Name" type="text" required maxlength="120" value="@contactName">
                             </div>
-                        }
-                    </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input class="form-control" id="email" name="Email" type="email" required maxlength="255" value="@contactEmail">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea class="form-control contact-textarea" id="message" name="Message" required maxlength="5000" rows="6">@contactMessage</textarea>
+                        </div>
+
+                        <button class="btn btn-primary w-100 contact-submit-btn" type="submit" data-loading-text="Sending...">Send Message</button>
+                    </form>
                 </div>
 
-                <div class="col-lg-8">
-                    <div class="contact-form-card">
-                        @if (!string.IsNullOrWhiteSpace(contactSuccess))
+                <div class="contact-info" data-aos="fade-up">
+                    @if (!string.IsNullOrWhiteSpace(Model.AdminContactEmail))
+                    {
+                        <a class="contact-detail" href="mailto:@Model.AdminContactEmail">@Model.AdminContactEmail</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.AdminContactPhone))
+                    {
+                        <span class="contact-detail">@Model.AdminContactPhone</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.AdminContactLocation))
+                    {
+                        <span class="contact-detail">@Model.AdminContactLocation</span>
+                    }
+
+                    @if (Model.AdminSocialLinks != null && Model.AdminSocialLinks.Count > 0)
+                    {
+                        @foreach (var l in Model.AdminSocialLinks)
                         {
-                            <div class="alert alert-success" role="alert">
-                                @contactSuccess
-                            </div>
+                            <a class="contact-detail" href="@l.Url" target="_blank" rel="noopener noreferrer">@(string.IsNullOrWhiteSpace(l.Label) ? "Link" : l.Label)</a>
                         }
-
-                        @if (contactErrors.Count > 0)
-                        {
-                            <div class="alert alert-danger" role="alert">
-                                <div class="fw-semibold mb-2">Please fix the following:</div>
-                                <ul class="mb-0">
-                                    @foreach (var err in contactErrors)
-                                    {
-                                        <li>@err</li>
-                                    }
-                                </ul>
-                            </div>
-                        }
-
-                        <form method="post" action="@Url.Action("Contact", "Home", new { area = "" })#contact" novalidate>
-                            @Html.AntiForgeryToken()
-
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <input class="form-control" id="name" name="Name" type="text" required maxlength="120" placeholder="Your Name" value="@contactName">
-                                </div>
-                                <div class="col-md-6">
-                                    <input class="form-control" id="email" name="Email" type="email" required maxlength="255" placeholder="Your Email" value="@contactEmail">
-                                </div>
-                                <div class="col-12">
-                                    <textarea class="form-control contact-textarea" id="message" name="Message" required maxlength="5000" placeholder="Your Message">@contactMessage</textarea>
-                                </div>
-                            </div>
-
-                            <button class="btn btn-danger w-100 contact-submit-btn mt-3" type="submit" data-loading-text="Sending..."><i class="bi bi-send me-2"></i>Send Message</button>
-                        </form>
-                    </div>
+                    }
                 </div>
             </div>
         </div>

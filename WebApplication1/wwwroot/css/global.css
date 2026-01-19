@@ -8,20 +8,23 @@ html {
 }
 
 body {
-    font-family: var(--font-body,'Inter',sans-serif);
-    color: var(--text-dark,#2d3436);
-    line-height: 1.65;
-    background: #fff
+    font-family: var(--font-body,'Source Sans 3',sans-serif);
+    color: var(--color-primary,#2d3436);
+    line-height: 1.7;
+    background: var(--color-bg,#fff);
+    -webkit-font-smoothing: antialiased
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading,'Poppins',sans-serif);
+    font-family: var(--font-heading,'Playfair Display',serif);
+    font-weight: 600;
+    line-height: 1.3;
     letter-spacing: -0.02em
 }
 
 h1 {
     font-weight: 700;
-    font-size: clamp(2rem,5vw,3.5rem);
+    font-size: clamp(2.5rem,6vw,4rem);
     line-height: 1.15
 }
 
@@ -44,13 +47,13 @@ a {
 }
 
     a:hover {
-        color: var(--color-cta,#e94560)
+        color: var(--color-cta,#0984e3)
     }
 
 :focus-visible {
-    outline: 3px solid rgba(233,69,96,0.45);
-    outline-offset: 2px;
-    border-radius: 8px
+    outline: 3px solid rgba(9,132,227,0.35);
+    outline-offset: 3px;
+    border-radius: 4px
 }
 
 .btn {
@@ -63,41 +66,41 @@ a {
     }
 
 .btn-danger {
-    background: var(--color-cta,#e94560);
-    border-color: var(--color-cta,#e94560);
-    border-radius: 999px;
+    background: var(--color-cta,#0984e3);
+    border-color: var(--color-cta,#0984e3);
+    border-radius: 0;
     padding: .75rem 1.25rem;
-    box-shadow: var(--shadow-md,0 4px 6px rgba(0,0,0,.1))
+    box-shadow: none
 }
 
     .btn-danger:hover {
-        background: #ff5875;
-        border-color: #ff5875;
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-lg,0 10px 25px rgba(0,0,0,.15))
+        background: #0770c4;
+        border-color: #0770c4;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md,0 2px 8px rgba(0,0,0,.12))
     }
 
 .btn-outline-danger {
-    border-radius: 999px
+    border-radius: 0
 }
 
 .btn-outline-dark, .btn-outline-secondary {
-    border-radius: 999px
+    border-radius: 0
 }
 
 .form-control:focus, .form-select:focus {
-    border-color: var(--color-cta,#e94560);
-    box-shadow: 0 0 0 .25rem rgba(233,69,96,.15)
+    border-color: var(--color-cta,#0984e3);
+    box-shadow: 0 0 0 .25rem rgba(9,132,227,.12)
 }
 
 .form-check-input:focus {
-    border-color: var(--color-cta,#e94560);
-    box-shadow: 0 0 0 .25rem rgba(233,69,96,.15)
+    border-color: var(--color-cta,#0984e3);
+    box-shadow: 0 0 0 .25rem rgba(9,132,227,.12)
 }
 
 .form-check-input:checked {
-    background-color: var(--color-cta,#e94560);
-    border-color: var(--color-cta,#e94560)
+    background-color: var(--color-cta,#0984e3);
+    border-color: var(--color-cta,#0984e3)
 }
 
 .toast-container {
@@ -133,10 +136,11 @@ a {
     }
 
 .gradient-text {
-    background: linear-gradient(135deg,var(--color-cta,#e94560),#ff7b9c);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    -webkit-text-fill-color: currentColor;
+    color: inherit
 }
 
 .ui-toast {

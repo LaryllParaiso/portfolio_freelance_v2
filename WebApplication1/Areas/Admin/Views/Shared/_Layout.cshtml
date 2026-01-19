@@ -4,6 +4,30 @@
     {
         title = "Admin";
     }
+
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var isDashboard = controller.Equals("Dashboard", StringComparison.OrdinalIgnoreCase);
+    var isHomeContent = controller.Equals("HomeContent", StringComparison.OrdinalIgnoreCase);
+    var isAboutContent = controller.Equals("AboutContent", StringComparison.OrdinalIgnoreCase);
+    var isServices = controller.Equals("Services", StringComparison.OrdinalIgnoreCase);
+    var isProjects = controller.Equals("Projects", StringComparison.OrdinalIgnoreCase);
+    var isMessages = controller.Equals("Messages", StringComparison.OrdinalIgnoreCase);
+    var isUsers = controller.Equals("Users", StringComparison.OrdinalIgnoreCase);
+    var isAuthPage = controller.Equals("Account", StringComparison.OrdinalIgnoreCase)
+        && (action.Equals("Login", StringComparison.OrdinalIgnoreCase)
+            || action.Equals("Signup", StringComparison.OrdinalIgnoreCase)
+            || action.Equals("Entry", StringComparison.OrdinalIgnoreCase));
+
+    int? navUserId = null;
+    if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+    {
+        var raw = Context?.Request?.Query["userId"].ToString();
+        if (int.TryParse(raw, out var parsed) && parsed > 0)
+        {
+            navUserId = parsed;
+        }
+    }
 }
 <!doctype html>
 <html lang="en">
@@ -14,81 +38,115 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Roboto+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <link rel="stylesheet" href="@Url.Content("~/css/variables.css")">
-    <link rel="stylesheet" href="@Url.Content("~/css/global.css")">
-    <link rel="stylesheet" href="@Url.Content("~/css/site.css")">
+    <link rel="stylesheet" href="~/css/variables.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/global.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
 </head>
-<body class="bg-light">
+<body class="admin-panel@(isAuthPage ? " admin-auth" : string.Empty)">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">Admin</a>
+    @if (!isAuthPage)
+    {
+        <nav class="navbar navbar-expand-lg admin-navbar">
+            <div class="container">
+                <a class="navbar-brand fw-bold" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-grid-1x2"></i>
+                        <span>Admin</span>
+                    </span>
+                </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-            <div class="collapse navbar-collapse" id="adminNavbar">
-                @if (User?.Identity?.IsAuthenticated == true)
-                {
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">Dashboard</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "HomeContent", new { area = "Admin" })">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "AboutContent", new { area = "Admin" })">About</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "Services", new { area = "Admin" })">Services</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "Projects", new { area = "Admin" })">Projects</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "Messages", new { area = "Admin" })">Messages</a>
-                        </li>
-                    </ul>
-                }
-
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })">View Site</a>
-                    </li>
-
+                <div class="collapse navbar-collapse" id="adminNavbar">
                     @if (User?.Identity?.IsAuthenticated == true)
                     {
-                        <li class="nav-item">
-                            <form method="post" action="@Url.Action("Logout", "Account", new { area = "Admin" })" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button class="btn btn-sm btn-danger ms-lg-3" type="submit">Sign Out</button>
-                            </form>
-                        </li>
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link@(isDashboard ? " active" : string.Empty)" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">Dashboard</a>
+                            </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link@(isHomeContent ? " active" : string.Empty)" href="@Url.Action("Index", "HomeContent", new { area = "Admin", userId = navUserId })">Home</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isAboutContent ? " active" : string.Empty)" href="@Url.Action("Index", "AboutContent", new { area = "Admin", userId = navUserId })">About</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isServices ? " active" : string.Empty)" href="@Url.Action("Index", "Services", new { area = "Admin", userId = navUserId })">Services</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isProjects ? " active" : string.Empty)" href="@Url.Action("Index", "Projects", new { area = "Admin", userId = navUserId })">Projects</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isMessages ? " active" : string.Empty)" href="@Url.Action("Index", "Messages", new { area = "Admin" })">Messages</a>
+                                </li>
+                            }
+                            else if (User.IsInRole("User"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link@(isHomeContent ? " active" : string.Empty)" href="@Url.Action("Index", "HomeContent", new { area = "Admin" })">Home</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isAboutContent ? " active" : string.Empty)" href="@Url.Action("Index", "AboutContent", new { area = "Admin" })">About</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isServices ? " active" : string.Empty)" href="@Url.Action("Index", "Services", new { area = "Admin" })">Services</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isProjects ? " active" : string.Empty)" href="@Url.Action("Index", "Projects", new { area = "Admin" })">Projects</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link@(isUsers ? " active" : string.Empty)" href="@Url.Action("MyProfile", "Users", new { area = "Admin" })">My Profile</a>
+                                </li>
+                            }
+                        </ul>
                     }
-                    else
-                    {
-                        <li class="nav-item">
-                            <a class="btn btn-sm btn-danger ms-lg-3" href="@Url.Action("Login", "Account", new { area = "Admin" })">Log in</a>
-                        </li>
-                    }
-                </ul>
-            </div>
-        </div>
-    </nav>
 
-    <main class="container py-4">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })" target="_blank" rel="noopener noreferrer">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                    <span>View Site</span>
+                                </span>
+                            </a>
+                        </li>
+
+                        @if (User?.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <form method="post" action="@Url.Action("Logout", "Account", new { area = "Admin" })" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-outline-secondary ms-lg-3" type="submit">Sign Out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-sm btn-primary ms-lg-3" href="@Url.Action("Login", "Account", new { area = "Admin" })">Log in</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    }
+
+    <main class="@(isAuthPage ? "admin-auth-main" : "container py-4")">
         @RenderBody()
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="@Url.Content("~/js/ui.js")"></script>
+    <script src="~/js/ui.js" asp-append-version="true"></script>
 
     @RenderSection("Scripts", required: false)
 </body>

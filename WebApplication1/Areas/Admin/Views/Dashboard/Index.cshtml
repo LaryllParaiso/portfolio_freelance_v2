@@ -1,58 +1,210 @@
-﻿@{
+﻿@model PortfolioWeb.Areas.Admin.Models.DashboardViewModel
+
+@{
     ViewData["Title"] = "Dashboard";
+
+    int? linkUserId = null;
+    if (User.IsInRole("Admin"))
+    {
+        linkUserId = Model?.ContextUserId;
+    }
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
         <h1 class="h3 mb-1">Dashboard</h1>
-        <div class="text-muted">Welcome, <strong>@(User?.Identity?.Name ?? "Admin")</strong></div>
+        <div class="text-muted">Welcome back, <strong>@(User?.Identity?.Name ?? "Admin")</strong></div>
     </div>
-    <a class="btn btn-outline-dark" href="@Url.Action("Index", "Home", new { area = "" })">View Site</a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="admin-metric">
+            <div class="admin-metric-label">Accounts</div>
+            <div class="admin-metric-value">@(Model?.Users?.Count ?? 0)</div>
+        </div>
+    </div>
 </div>
+
+<div class="admin-section-title mb-2">Quick actions</div>
 
 <div class="row g-3">
     <div class="col-md-6 col-lg-3">
-        <a class="card border-0 shadow-sm text-decoration-none" href="@Url.Action("Index", "HomeContent", new { area = "Admin" })">
-            <div class="card-body">
-                <div class="fw-semibold">Home Content</div>
-                <div class="text-muted small">Edit hero title, CTA, highlights</div>
+        <a class="admin-action-card" href="@Url.Action("Index", "HomeContent", new { area = "Admin", userId = linkUserId })">
+            <div class="admin-action-icon"><i class="bi bi-house"></i></div>
+            <div>
+                <div class="admin-action-title">Home Content</div>
+                <div class="admin-action-subtitle">Edit hero title, CTA, highlights</div>
             </div>
+            <div class="admin-action-cta"><i class="bi bi-arrow-right"></i></div>
         </a>
     </div>
 
     <div class="col-md-6 col-lg-3">
-        <a class="card border-0 shadow-sm text-decoration-none" href="@Url.Action("Index", "AboutContent", new { area = "Admin" })">
-            <div class="card-body">
-                <div class="fw-semibold">About Content</div>
-                <div class="text-muted small">Edit bio, skills, experience</div>
+        <a class="admin-action-card" href="@Url.Action("Index", "AboutContent", new { area = "Admin", userId = linkUserId })">
+            <div class="admin-action-icon"><i class="bi bi-person"></i></div>
+            <div>
+                <div class="admin-action-title">About Content</div>
+                <div class="admin-action-subtitle">Edit bio, skills, experience</div>
             </div>
+            <div class="admin-action-cta"><i class="bi bi-arrow-right"></i></div>
         </a>
     </div>
 
     <div class="col-md-6 col-lg-3">
-        <a class="card border-0 shadow-sm text-decoration-none" href="@Url.Action("Index", "Services", new { area = "Admin" })">
-            <div class="card-body">
-                <div class="fw-semibold">Services</div>
-                <div class="text-muted small">Add/update services and pricing</div>
+        <a class="admin-action-card" href="@Url.Action("Index", "Services", new { area = "Admin", userId = linkUserId })">
+            <div class="admin-action-icon"><i class="bi bi-lightning-charge"></i></div>
+            <div>
+                <div class="admin-action-title">Services</div>
+                <div class="admin-action-subtitle">Add/update services and pricing</div>
             </div>
+            <div class="admin-action-cta"><i class="bi bi-arrow-right"></i></div>
         </a>
     </div>
 
     <div class="col-md-6 col-lg-3">
-        <a class="card border-0 shadow-sm text-decoration-none" href="@Url.Action("Index", "Projects", new { area = "Admin" })">
-            <div class="card-body">
-                <div class="fw-semibold">Projects</div>
-                <div class="text-muted small">Manage your portfolio items</div>
+        <a class="admin-action-card" href="@Url.Action("Index", "Projects", new { area = "Admin", userId = linkUserId })">
+            <div class="admin-action-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+            <div>
+                <div class="admin-action-title">Projects</div>
+                <div class="admin-action-subtitle">Manage your portfolio items</div>
             </div>
+            <div class="admin-action-cta"><i class="bi bi-arrow-right"></i></div>
         </a>
     </div>
 
-    <div class="col-md-6 col-lg-3">
-        <a class="card border-0 shadow-sm text-decoration-none" href="@Url.Action("Index", "Messages", new { area = "Admin" })">
-            <div class="card-body">
-                <div class="fw-semibold">Messages</div>
-                <div class="text-muted small">View contact form submissions</div>
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-md-6 col-lg-3">
+            <a class="admin-action-card" href="@Url.Action("Index", "Messages", new { area = "Admin" })">
+                <div class="admin-action-icon"><i class="bi bi-inbox"></i></div>
+                <div>
+                    <div class="admin-action-title">Messages</div>
+                    <div class="admin-action-subtitle">View contact form submissions</div>
+                </div>
+                <div class="admin-action-cta"><i class="bi bi-arrow-right"></i></div>
+            </a>
+        </div>
+    }
+
+    @if (User.IsInRole("User"))
+    {
+        <div class="col-md-6 col-lg-3">
+            <a class="admin-action-card" href="@Url.Action("MyProfile", "Users", new { area = "Admin" })">
+                <div class="admin-action-icon"><i class="bi bi-gear"></i></div>
+                <div>
+                    <div class="admin-action-title">My Profile</div>
+                    <div class="admin-action-subtitle">Update your name and contact info</div>
+                </div>
+                <div class="admin-action-cta"><i class="bi bi-arrow-right"></i></div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="admin-card mt-4">
+    <div class="admin-card-header">
+        <div>
+            <div class="admin-card-title">Users</div>
+            <div class="admin-card-subtitle">Open the public site with a selected user's information.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <input id="userFilterInput" class="form-control form-control-sm admin-search" type="search" placeholder="Search users..." autocomplete="off">
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-sm btn-primary" href="@Url.Action("Signup", "Account", new { area = "Admin" })">
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Add user</span>
+                    </span>
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="admin-card-body">
+        @if (Model?.Users is null || Model.Users.Count == 0)
+        {
+            <div class="text-muted">No users yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <th class="d-none d-md-table-cell">Email</th>
+                            }
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        @foreach (var u in Model.Users)
+                        {
+                            <tr data-user-row data-user-hay="@((u.Username + " " + u.Email).ToLowerInvariant())">
+                                <td>
+                                    <div class="fw-semibold">@u.Username</div>
+                                    @if (!User.IsInRole("Admin"))
+                                    {
+                                        <div class="text-muted small">ID: @u.Id</div>
+                                    }
+                                </td>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <td class="d-none d-md-table-cell">
+                                        <div class="text-muted small">@u.Email</div>
+                                    </td>
+                                }
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Index", "Dashboard", new { area = "Admin", userId = u.Id })">Manage</a>
+                                            <a class="btn btn-sm btn-outline-dark" href="@Url.Action("Edit", "Users", new { area = "Admin", id = u.Id })">Edit</a>
+                                        }
+                                        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "Home", new { area = "", userId = u.Id })" target="_blank" rel="noopener noreferrer">Open</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
-        </a>
+
+            <div id="usersNoMatch" class="text-muted mt-3" style="display:none;">No matches.</div>
+        }
     </div>
 </div>
+
+@section Scripts
+{
+    <script>
+        (function () {
+            var input = document.getElementById('userFilterInput');
+            var tbody = document.getElementById('usersTableBody');
+            var empty = document.getElementById('usersNoMatch');
+            if (!input || !tbody) return;
+
+            var rows = Array.prototype.slice.call(tbody.querySelectorAll('[data-user-row]'));
+
+            var apply = function () {
+                var q = (input.value || '').toString().trim().toLowerCase();
+                var shown = 0;
+
+                rows.forEach(function (row) {
+                    var hay = row.getAttribute('data-user-hay') || '';
+                    var ok = q === '' || hay.indexOf(q) >= 0;
+                    row.style.display = ok ? '' : 'none';
+                    if (ok) shown++;
+                });
+
+                if (empty) {
+                    empty.style.display = (rows.length > 0 && shown === 0) ? '' : 'none';
+                }
+            };
+
+            input.addEventListener('input', apply);
+            apply();
+        })();
+    </script>
+}
